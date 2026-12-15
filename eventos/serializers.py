@@ -26,7 +26,6 @@ class UserLiteSerializer(serializers.ModelSerializer):
 
 
 class EventoSerializer(serializers.ModelSerializer):
-    descripción = serializers.CharField(source='descripcion')
     categoria = serializers.IntegerField(source='categoria_id', read_only=True)
     categoria_detalle = serializers.SerializerMethodField()
     etiquetas = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
@@ -36,7 +35,7 @@ class EventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Evento
         fields = [
-            'id', 'titulo', 'descripción', 'lugar',
+            'id', 'titulo', 'descripcion', 'lugar',
             'categoria', 'categoria_detalle',
             'etiquetas', 'etiquetas_detalle', 'organizador',
         ]
@@ -52,6 +51,57 @@ class EventoSerializer(serializers.ModelSerializer):
 
 
 class EventoWriteSerializer(serializers.ModelSerializer):
+    categoria = serializers.PrimaryKeyRelatedField(
+        queryset=Categoria.objects.all(), required=False, allow_null=True
+    )
+    etiquetas = serializers.PrimaryKeyRelatedField(
+        queryset=Etiqueta.objects.all(), many=True, required=False
+    )
+
+    class Meta:
+        model = Evento
+        fields = ['titulo', 'descripcion', 'lugar', 'categoria', 'etiquetas']
+
+    def validate_titulo(self, value):
+        v = value.strip()
+        if len(v) < 3:
+            raise serializers.ValidationError(
+                'El título debe tener al menos 3 caracteres.'
+            )
+        return v
+
+    def validate_descripcion(self, value):
+        v = value.strip()
+        if len(v) < 10:
+            raise serializers.ValidationError(
+                'La descripción debe tener al menos 10 caracteres.'
+            )
+        return v
+
+    def validate_lugar(self, value):
+        v = value.strip()
+        if not v:
+            raise serializers.ValidationError('El lugar es obligatorio.')
+        if len(v) > 150:
+            raise serializers.ValidationError(
+                'El lugar no puede superar 150 caracteres.'
+            )
+        return v
+
+    def create(self, validated_data):
+        etiquetas = validated_data.pop('etiquetas', [])
+        evento = Evento.objects.create(**validated_data)
+        evento.etiquetas.set(etiquetas)
+        return evento
+
+    def update(self, instance, validated_data):
+        etiquetas = validated_data.pop('etiquetas', None)
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+        instance.save()
+        if etiquetas is not None:
+            instance.etiquetas.set(etiquetas)
+        return instance
     descripción = serializers.CharField(source='descripcion')
     categoria = serializers.PrimaryKeyRelatedField(
         queryset=Categoria.objects.all(), required=False, allow_null=True

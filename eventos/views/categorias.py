@@ -9,7 +9,8 @@ from ..serializers import CategoriaSerializer
 class CategoriaListCreateView(generics.ListCreateAPIView):
     queryset = Categoria.objects.all().order_by('nombre')
     serializer_class = CategoriaSerializer
-
+    pagination_class = None          
+    
     def get_permissions(self):
         if self.request.method == 'GET':
             return [permissions.AllowAny()]
