@@ -5,6 +5,8 @@ from .models import Categoria, Etiqueta, Evento
 
 User = get_user_model()
 
+#el serializer para las categorías, etiquetas y eventos, incluyendo validaciones y campos relacionados.
+#sirve parar mostrar los detalles de la categoría y etiquetas asociadas a un evento, así como para crear y actualizar eventos con validaciones específicas.
 
 class CategoriaSerializer(serializers.ModelSerializer):
     class Meta:

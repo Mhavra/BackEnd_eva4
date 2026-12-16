@@ -34,7 +34,7 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {'password': list(e.messages)}
             )
-        return attrs #ESTA WEA ES LA QUE FALTABA WN
+        return attrs #Esto es lo que fallaba
 
     def create(self, validated_data):
         validated_data.pop('password2')
